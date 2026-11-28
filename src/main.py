@@ -1,44 +1,38 @@
 
+import tkinter as tk
+
 from grid import Grid
-from astar import AStar
 from robot import Robot
+from visualizer import Visualizer
 
 
 def main():
 
+    # Create the environment.
+
     environment = Grid(10, 10)
+
+    # Add sample obstacles.
 
     environment.add_obstacle(2, 2)
     environment.add_obstacle(2, 3)
     environment.add_obstacle(3, 3)
 
-    navigation = AStar(environment)
-
-    path = navigation.find_path()
-
-    print("AUTONOMOUS ROBOT NAVIGATION")
-    print("---------------------------")
-
-    if not path:
-        print("No valid path found!")
-        return
+    # Initialize robot.
 
     robot = Robot(environment.start)
-    robot.set_path(path)
 
-    print("Starting robot navigation...\n")
+    # Launch graphical simulator.
 
-    print("Initial position:", robot.get_position())
+    root = tk.Tk()
 
-    while robot.is_moving:
+    app = Visualizer(
+        root,
+        environment,
+        robot
+    )
 
-        robot.move()
-
-        print("Robot moved to:", robot.get_position())
-
-    print("\nNavigation completed!")
-    print("Final position:", robot.get_position())
-    print("Destination reached:", robot.reached_goal)
+    root.mainloop()
 
 
 if __name__ == "__main__":

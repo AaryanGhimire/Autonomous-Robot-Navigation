@@ -1,10 +1,12 @@
-
 import heapq
+import time
 
 
 class AStar:
     def __init__(self, grid):
         self.grid = grid
+        self.nodes_explored = 0
+        self.execution_time = 0
 
     def heuristic(self, position, goal):
         row1, col1 = position
@@ -13,15 +15,16 @@ class AStar:
         return abs(row1 - row2) + abs(col1 - col2)
 
     def find_path(self):
+        start_time = time.perf_counter()
+
+        self.nodes_explored = 0
+        self.execution_time = 0
+
         start = self.grid.start
         goal = self.grid.goal
 
         open_list = []
-
-        heapq.heappush(
-            open_list,
-            (0, start)
-        )
+        heapq.heappush(open_list, (0, start))
 
         came_from = {}
 
@@ -29,43 +32,49 @@ class AStar:
             start: 0
         }
 
-        f_score = {
-            start: self.heuristic(start, goal)
-        }
-
         visited = set()
 
         while open_list:
-
             current_priority, current = heapq.heappop(open_list)
 
             if current in visited:
                 continue
 
             visited.add(current)
+            self.nodes_explored += 1
 
             if current == goal:
+                self.execution_time = (
+                    time.perf_counter() - start_time
+                )
+
                 return self.reconstruct_path(came_from, current)
 
             for neighbor in self.grid.get_neighbors(current):
 
                 tentative_g_score = g_score[current] + 1
 
-                if tentative_g_score < g_score.get(neighbor, float("inf")):
+                if tentative_g_score < g_score.get(
+                    neighbor, float("inf")
+                ):
 
                     came_from[neighbor] = current
 
                     g_score[neighbor] = tentative_g_score
 
-                    f_score[neighbor] = (
+                    f_score = (
                         tentative_g_score
                         + self.heuristic(neighbor, goal)
                     )
 
                     heapq.heappush(
                         open_list,
-                        (f_score[neighbor], neighbor)
+                        (f_score, neighbor)
                     )
+
+        self.execution_time = (
+            time.perf_counter() - start_time
+        )
 
         return []
 
